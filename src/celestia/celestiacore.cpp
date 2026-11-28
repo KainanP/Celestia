@@ -493,6 +493,13 @@ void CelestiaCore::mouseButtonUp(float x, float y, int button)
     // mouse was dragged and ignore the event.
     if (mouseMotion < DragThreshold)
     {
+        // Picking uses the simulation's limiting magnitude. Auto-magnitude can
+        // be switched on through the render flags alone (menus, dialogs,
+        // scripts), which leaves that limit at the manual value, so refresh
+        // it to match what is rendered.
+        if (util::is_set(renderer->getRenderFlags(), RenderFlags::ShowAutoMag))
+            setFaintestAutoMag();
+
         if (button == LeftButton)
         {
             viewManager->pickView(sim.get(), metrics, x, y);
