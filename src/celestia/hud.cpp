@@ -36,6 +36,7 @@
 #include <celengine/textlayout.h>
 #include <celengine/universe.h>
 #include <celephem/rotation.h>
+#include <celmath/distance.h>
 #include <celmath/geomutil.h>
 #include <celmath/mathlib.h>
 #include <celutil/flag.h>
@@ -543,7 +544,19 @@ displayPlanetInfo(const util::NumberFormatter& formatter,
                   const std::locale& loc)
 {
     double distanceKm = viewVec.norm();
-    double distance = distanceKm - body.getRadius();
+    double distance;
+    if (body.isEllipsoid() && !body.isSphere())
+    {
+        // getRadius() is the largest semi-axis, so subtracting it would
+        // put the surface of an oblate or triaxial body too far out.
+        Eigen::Vector3d bodyFixed = body.getEclipticToBodyFixed(t) * viewVec;
+        distance = math::distanceToEllipsoid(bodyFixed, body.getSemiAxes().cast<double>().eval());
+    }
+    else
+    {
+        distance = distanceKm - body.getRadius();
+    }
+
     overlay.printf(_("Distance: %s\n"),
                    DistanceKmToStr(formatter, distance, 5, hudSettings.measurementSystem));
 
