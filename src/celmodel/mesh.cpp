@@ -428,9 +428,10 @@ Mesh::pick(const Eigen::Vector3d& rayOrigin, const Eigen::Vector3d& rayDirection
             Index32 i1 = group.indices[1];
             Index32 i2 = group.indices[2];
 
-            // 2nd triangle has indices [0,2,3], then [0,3,4], [0,4,5], so for 2nd we
-            // should update index by 3 (+2 here and +1 inside the loop) but for others by 1
-            if (primType == PrimitiveGroupType::TriFan)
+            // For strips and fans, index is the last vertex of the current
+            // triangle: the 2nd triangle is [1,2,3] for a strip and [0,2,3]
+            // for a fan, so each following triangle adds one index.
+            if (primType != PrimitiveGroupType::TriList)
                 index = 2;
 
             // Iterate over the triangles in the primitive group
