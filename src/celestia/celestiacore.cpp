@@ -500,7 +500,7 @@ void CelestiaCore::mouseButtonUp(float x, float y, int button)
             Vector3f pickRay = getPickRay(x, y, viewManager->activeView());
 
             Selection oldSel = sim->getSelection();
-            Selection newSel = sim->pickObject(pickRay, renderer->getRenderFlags(), obsPickTolerance);
+            Selection newSel = sim->pickObject(pickRay, renderer->getRenderFlags(), getPickFaintestMag(), obsPickTolerance);
             sim->setSelection(newSel);
             if (!oldSel.empty() && oldSel == newSel)
                 sim->centerSelection();
@@ -509,7 +509,7 @@ void CelestiaCore::mouseButtonUp(float x, float y, int button)
         {
             Eigen::Vector3f pickRay = getPickRay(x, y, viewManager->activeView());
 
-            Selection sel = sim->pickObject(pickRay, renderer->getRenderFlags(), obsPickTolerance);
+            Selection sel = sim->pickObject(pickRay, renderer->getRenderFlags(), getPickFaintestMag(), obsPickTolerance);
             if (!sel.empty())
             {
                 if (contextMenuHandler != nullptr)
@@ -2932,6 +2932,22 @@ void CelestiaCore::setFaintestAutoMag()
     float faintestMag;
     renderer->autoMag(faintestMag, sim->getActiveObserver()->getZoom());
     sim->setFaintestVisible(faintestMag);
+}
+
+/// Limiting magnitude for picking, the same one used for rendering.
+/// With auto-magnitude on, the renderer computes its limit from the field of
+/// view every frame, while the simulation's value can still hold the manual
+/// limit (the flag can be set through the render flags alone: menus, dialogs,
+/// scripts). Compute the auto limit here instead of storing it, so the user's
+/// manual limit is kept.
+float CelestiaCore::getPickFaintestMag() const
+{
+    if (!util::is_set(renderer->getRenderFlags(), RenderFlags::ShowAutoMag))
+        return sim->getFaintestVisible();
+
+    float faintestMag;
+    renderer->autoMag(faintestMag, sim->getActiveObserver()->getZoom());
+    return faintestMag;
 }
 
 void CelestiaCore::fatalError(const string& msg, bool visual)

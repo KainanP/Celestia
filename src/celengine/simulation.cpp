@@ -141,11 +141,20 @@ Selection Simulation::pickObject(const Eigen::Vector3f& pickRay,
                                  RenderFlags renderFlags,
                                  float tolerance)
 {
+    return pickObject(pickRay, renderFlags, faintestVisible, tolerance);
+}
+
+
+Selection Simulation::pickObject(const Eigen::Vector3f& pickRay,
+                                 RenderFlags renderFlags,
+                                 float faintestMag,
+                                 float tolerance)
+{
     return universe->pick(activeObserver->getPosition(),
                           activeObserver->getOrientationf().conjugate() * pickRay,
                           activeObserver->getTime(),
                           renderFlags,
-                          faintestVisible,
+                          faintestMag,
                           tolerance);
 }
 

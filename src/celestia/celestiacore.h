@@ -439,6 +439,7 @@ private:
     void renderOverlay();
     bool hasAnnotationDepthBuffer(GLuint framebuffer);
     Eigen::Vector3f getPickRay(float x, float y, const celestia::View *view) const;
+    float getPickFaintestMag() const;
     void updateFOV(float fov, const std::optional<Eigen::Vector2f> &focus, const celestia::View *view);
 #ifdef CELX
     bool initLuaHook(ProgressNotifier*);
