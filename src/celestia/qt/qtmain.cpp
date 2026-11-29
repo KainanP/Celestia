@@ -95,6 +95,19 @@ int main(int argc, char *argv[])
 
     CelestiaCommandLineOptions options = ParseCommandLine(app);
 
+#ifdef ENABLE_NLS
+    // Translations of object names belong to the data, so use the ones
+    // shipped with a data directory given with --dir or CELESTIA_DATA_DIR.
+    QString dataDir = options.startDirectory.isEmpty()
+        ? qEnvironmentVariable("CELESTIA_DATA_DIR")
+        : options.startDirectory;
+    if (!dataDir.isEmpty())
+    {
+        if (QDir dataLocaleDir(QDir(dataDir).filePath("locale")); dataLocaleDir.exists())
+            bindTextDomainUTF8("celestia-data", dataLocaleDir.absolutePath());
+    }
+#endif
+
     std::optional<QSplashScreen> splash{std::nullopt};
     if (!options.skipSplashScreen)
     {
