@@ -709,6 +709,14 @@ getBodySelectionNames(const Body& body)
     {
         selectionNames += " / ";
 
+        // Alternative names can have their own translations, like the
+        // primary name. Gettext keeps metadata under the empty string.
+        if (const char* localizedAlias = D_(iter->c_str()); !iter->empty() && *iter != localizedAlias)
+        {
+            selectionNames += localizedAlias;
+            continue;
+        }
+
         // Use localized version of parent name in alternative names.
         std::string alias = *iter;
 
