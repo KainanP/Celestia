@@ -1,5 +1,16 @@
 -- Title: Show Redshifts of Galaxies
 
+-- The loops below visit every DSO, which can take longer than the time a
+-- script may run without calling wait() on a slow machine. Give control back
+-- to Celestia for a frame after every 0.5 s of work.
+local last_wait = celestia:getscripttime()
+function wait_if_busy()
+   if celestia:getscripttime() - last_wait > 0.5 then
+      wait(0)
+      last_wait = celestia:getscripttime()
+   end
+end
+
 function get_distance(obj_pos, ref_pos)
    -- Returns distance Earth-object in Mpc.
    distance = ref_pos:distanceto(obj_pos) * km2Mpc
@@ -40,6 +51,7 @@ end
 function mark_galaxies(sel_pos)
    zz = z_max(sel_pos)
    for dso in celestia:dsos() do
+      wait_if_busy()
       if dso:type() == "galaxy" then
          dso_pos = dso:getposition()
          local d = get_distance(dso_pos,sel_pos)
@@ -54,6 +66,7 @@ function z_max(ref_pos)
    -- determine maximal redshift in catalog wrto ref_pos
    z_old = 0
    for dso in celestia:dsos() do
+      wait_if_busy()
       if dso:type() == "galaxy" then
          dso_pos = dso:getposition()
          local d = get_distance(dso_pos, ref_pos)
