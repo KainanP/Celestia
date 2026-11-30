@@ -123,6 +123,28 @@ classificationName(BodyClassification classification)
     }
 }
 
+// A body is shown when it matches the filter or when something orbiting it
+// does, so that e.g. filtering for spacecraft still shows the ones orbiting
+// Earth, under Earth.
+bool
+isShownByFilter(const Body* body, BodyClassification filter)
+{
+    if (util::is_set(body->getClassification(), filter))
+        return true;
+
+    const PlanetarySystem* satellites = body->getSatellites();
+    if (satellites == nullptr)
+        return false;
+
+    for (int i = 0; i < satellites->getSystemSize(); i++)
+    {
+        if (isShownByFilter(satellites->getBody(i), filter))
+            return true;
+    }
+
+    return false;
+}
+
 } // end unnamed namespace
 
 class SolarSystemBrowser::SolarSystemTreeModel : public QAbstractItemModel, public ModelHelper
@@ -331,7 +353,7 @@ SolarSystemBrowser::SolarSystemTreeModel::addTreeItemChildrenFiltered(TreeItem* 
     for (int i = 0; i < sys->getSystemSize(); i++)
     {
         Body* body = sys->getBody(i);
-        if (util::is_set(body->getClassification(), bodyFilter))
+        if (isShownByFilter(body, bodyFilter))
             bodies.push_back(body);
     }
 
